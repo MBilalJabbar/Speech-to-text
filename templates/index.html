@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline Speech to Text</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f5f6fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            transition: filter 0.3s ease;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2f3640;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #dcdde1;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        input[type="file"]:hover {
+            border-color: #487eb0;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #487eb0;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #40739e;
+        }
+
+        button:disabled {
+            background: #7f8fa6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 30px;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            color: #2f3640;
+        }
+
+        .result textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dcdde1;
+            resize: none;
+            font-size: 14px;
+            color: #2f3640;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+        }
+
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #487eb0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .blur {
+            filter: blur(4px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        #loader {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="container">
+        <div id="loader">
+            <div class="spinner"></div>
+            <p>Processing audio, please wait...</p>
+        </div>
+
+        <h2>Upload Audio → Get Text</h2>
+
+        <form id="audioForm" method="POST" enctype="multipart/form-data">
+            <input type="file" name="audio" accept="audio/*" required>
+            <button type="submit" id="convertBtn">Convert</button>
+        </form>
+
+        {% if text %}
+        <div class="result">
+            <h3>Result:</h3>
+            <textarea readonly>{{ text }}</textarea>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const form = document.getElementById('audioForm');
+        const loader = document.getElementById('loader');
+        const container = document.getElementById('container');
+        const convertBtn = document.getElementById('convertBtn');
+
+        form.addEventListener('submit', function () {
+            // Show loader
+            loader.style.display = 'block';
+            // Blur the container
+            container.classList.add('blur');
+            // Disable the button
+            convertBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
